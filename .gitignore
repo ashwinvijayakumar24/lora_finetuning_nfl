@@ -20,3 +20,4 @@ registry/**/.*.tmp
 data/processed/
 data/processed_v2/
 data/t6/
+LEARNING_MAP.md

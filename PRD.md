@@ -46,7 +46,7 @@ each marked earned or not earned, each backed by a committed result file.
 ### Why it's a good learning vehicle
 
 Every item on the LoRA learning list maps to a phase and an artifact. See
-[`LEARNING_MAP.md`](LEARNING_MAP.md).
+a private learning checklist.
 
 ## 3. Goals and non-goals
 
@@ -417,7 +417,7 @@ can run in parallel with P3–P4.
 
 ```
 llm_finetuning/
-├── PRD.md · LEARNING_MAP.md · README.md
+├── PRD.md · README.md
 ├── docs/            phases/ · benchmarks/ · BENCHMARKS.md · ISSUES.md · BLOCKERS.md
 ├── playparse/
 │   ├── paths.py · prompt.py          (shared contracts)

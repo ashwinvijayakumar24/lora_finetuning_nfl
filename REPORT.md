@@ -400,7 +400,6 @@ hard buckets — the model spends capacity learning to reproduce the identical p
 | Document | What it settles |
 |---|---|
 | [`PRD.md`](PRD.md) | Task, data, eval, the decision ladder, training and serving design, all 15 claims with pass conditions, the decisions log, and the T3b pre-registration (§17) |
-| [`LEARNING_MAP.md`](LEARNING_MAP.md) | Every item on the LoRA learning list mapped to the phase and artifact that teaches it |
 | [`docs/phases/`](docs/phases/README.md) | One write-up per phase (P0–P6, T3b, T7, L7, gate demo), written for a learner: what was built, why, what broke |
 | [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Every run, local or GPU, with hardware, result, and artifact link |
 | [`docs/ISSUES.md`](docs/ISSUES.md) | Every bug and surprise: how it was found, root cause, fix, and the test that now guards it |
@@ -604,7 +603,6 @@ All of them, with root causes and guarding tests, are in [`docs/ISSUES.md`](docs
 - **[`docs/phases/README.md`](docs/phases/README.md)** — the build in order, one learner-oriented write-up per phase.
 - **[`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)** — every measured number with hardware, job, and artifact.
 - **[`docs/ISSUES.md`](docs/ISSUES.md)** — every bug and surprise, including the ones that never raised.
-- **[`LEARNING_MAP.md`](LEARNING_MAP.md)** — how each part of this project maps to the LoRA / post-training topics it was built to teach.
 
 Model weights are not included and are subject to Meta's Llama 3.2 license. Play-by-play data
 is from [nflverse](https://github.com/nflverse/nflverse-data).
