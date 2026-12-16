@@ -7,6 +7,7 @@ name = "playparse"
 version = "0.0.1"
 description = "Fine-tuning and serving a fantasy-football play parser on Llama 3.2 1B"
 requires-python = ">=3.11"
+license = { text = "MIT" }
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.0",
@@ -14,12 +15,14 @@ dependencies = [
     "torch>=2.2",
     "transformers>=4.45",
     "safetensors>=0.4",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.3",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "pytest-timeout>=2.3", "peft>=0.13"]
 gpu = ["bitsandbytes>=0.43"]
-teacher = ["anthropic>=0.39"]
+teacher = ["anthropic>=0.39", "openai>=1.60"]
 
 [tool.setuptools.packages.find]
 include = ["playparse*"]

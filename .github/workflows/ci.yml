@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: lora_finetuning_nfl
+      # The serving tests import these two repos from sibling directories.
+      - uses: actions/checkout@v4
+        with:
+          repository: ashwinvijayakumar24/llm_inference_engine
+          ref: a3d0ab80f41d8ad834a385fa81744574e31b2eed
+          path: llm_inference_engine
+      - uses: actions/checkout@v4
+        with:
+          repository: ashwinvijayakumar24/llm_serving_layer
+          ref: 6503ec81b5334aaa16940b8896dac76367a53e38
+          path: llm_serving_layer
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        working-directory: lora_finetuning_nfl
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e '.[dev]'
+      - name: Fast tests
+        working-directory: lora_finetuning_nfl
+        run: python -m pytest -q
