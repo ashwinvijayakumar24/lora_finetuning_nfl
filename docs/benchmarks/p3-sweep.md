@@ -4,7 +4,7 @@
 
 ## Headline
 
-1. **No LoRA knob matters much on this task.** All 23 knob variations at 50k plays land between 97.5% and 97.9%: a 0.4-point spread, well inside each run's ±0.8-point CI. Rank 2 (≈1.4M trainable parameters) scores the same as rank 64 (≈45M). That is LoRA's core premise, measured: the task needs only a tiny adjustment to the weights.
+1. **No LoRA knob matters much on this task.** All 21 knob variations at 50k plays land between 97.5% and 97.9%: a 0.4-point spread, well inside each run's ±0.8-point CI. Rank 2 (≈1.4M trainable parameters) scores the same as rank 64 (≈45M). That is LoRA's core premise, measured: the task needs only a tiny adjustment to the weights.
 
 2. **Data is the lever.** 1k plays → 84.6%, 5k → 96.3%, 20k → 97.7%, 50k → ~97.7%, all 294k (R5) → 98.5%. The gain from 50k to 294k comes almost entirely from the rare buckets (fumble 79 → 85, penalty_stands 87 → 94, lateral 21 → 45), which simply appear more often in a bigger sample.
 

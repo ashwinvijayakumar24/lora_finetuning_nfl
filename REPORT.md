@@ -19,13 +19,14 @@ data, with no LLM judge anywhere**. Every number below resolves to a committed a
 **Fifteen claims were scoped. Ten are earned, four are not, and one could not be measured —
 and each says so.** The most useful result is a loss: on clean, fixed-format official text, a
 careful one-day regex (99.79%) still edges out the best fine-tuned model (99.73%). The most
-striking one is a win: the fine-tuned 1B model **beats gpt-5.5** on the same plays at
-**~1/170th the cost per play**.
+striking one is a narrow win: the fine-tuned 1B model scored 98.53% against 97.96% for 8-shot
+**gpt-5.5** on the same 2,795 plays, at an estimated **1/170th of the inference cost per play**.
+Most of that margin comes from one scoring rule the prompt did not state ([T2](#frontier-models-and-distillation-t2-t6)).
 
 | | claim | result |
 |---|---|---|
-| **T1** | fine-tuning beats prompting at 1B | **0.0% → 99.54%** on the frozen 37,859-play test set |
-| **T2** | a 1B adapter matches a frontier model | **beats gpt-5.5**: 98.53% vs 97.96%, paired **+0.57** [+0.17, +1.00], at ~$0.04 vs $6.40 per 1k plays |
+| **T1** | fine-tuning beats prompting at 1B | **99.54%** on the frozen 37,859-play test set, against 0 of 1,014 plays zero-shot and 18 of 108 with 8 examples. The planned retrieval arm (R3) was never run |
+| **T2** | a 1B adapter matches a frontier model | **above 8-shot gpt-5.5** on 2,795 plays: 98.53% vs 97.96%, paired **+0.57** [+0.17, +1.00], at an estimated $0.04 vs a measured $6.40 per 1k plays |
 | **T3** | LoRA beats the regex on hard plays | **NOT EARNED**: 99.54% vs 99.79%, paired −0.25 [−0.32, −0.19] |
 | **T3b** | spot decomposition beats the regex *(pre-registered follow-up)* | **NOT EARNED**: 99.73% vs 99.79% / 99.90% — but **+0.18** over plain LoRA, and penalty plays 93.5% → **100%** |
 | **T4** | QLoRA costs little quality | **−0.4 points** with a 4-bit base (limit 1.0); ~2% slower steps |
@@ -105,8 +106,8 @@ two-point tries. Splits are by season so the model always parses a season it has
 **Validation of the ground truth itself.** Per-play labels were summed into per-player game
 totals and compared with nflverse's official weekly stats: **99.79% of 50,602 player-games agree
 on every stat, PPR fantasy-point MAE 0.0035**, and every remaining disagreement is explained
-(multi-lateral plays, a fantasy-formula quirk, one fake punt). A 200-play stratified audit found
-errors only in the lateral bucket. See [`docs/benchmarks/p1-crosscheck.md`](docs/benchmarks/p1-crosscheck.md).
+(multi-lateral plays, a fantasy-formula quirk, one fake punt). A 200-play stratified audit, read
+by an LLM and still waiting for my own spot-check, found errors only in the lateral bucket. See [`docs/benchmarks/p1-crosscheck.md`](docs/benchmarks/p1-crosscheck.md).
 
 **Buckets.** Every test play gets one tag (`normal`, `td`, `penalty_nullified`, `penalty_stands`,
 `fumble`, `interception`, `challenge`, `two_point`, `lateral`) and **every metric is reported per
@@ -151,9 +152,9 @@ one game are correlated, so games, not plays, are resampled).
 | R2 | Llama 1B, 8 fixed examples | 16.7 *(108-play slice)* | — |
 | R1 | Llama 1B, zero-shot | **0.0** (24.7% valid JSON) | — |
 
-The ladder's answer for this task: **prompting a 1B model does not work at all; fine-tuning it
-beats a frontier model on quality and cost; and a hand-written regex is still the best tool for
-clean, fixed-format official text.** The fine-tuned model's advantage over the regex is the one
+The ladder's answer for this task: **prompting a 1B model does not work; fine-tuning it edges
+past an 8-shot frontier model at a small fraction of the cost; and a hand-written regex is still
+the best tool for clean, fixed-format official text.** The fine-tuned model's advantage over the regex is the one
 not measured here — it needed no rules, which matters when the format is not fixed.
 
 *Artifacts: [`results/test/`](results/test/), [`results/t3b/test_comparison.json`](results/t3b/test_comparison.json), [`results/eval_lite/`](results/eval_lite/) · R5 job `13906064` (A100), test eval `13908197`, T3b `13909293` / `13918365`.*
@@ -207,7 +208,7 @@ dropout 0.05, lr 2e-4, minimal prompt, 2 epochs, early stop), scored on eval_lit
 | prompt | minimal · full system prompt | 97.7 · 97.9 |
 | **training plays** | **1k · 5k · 20k · 50k · 100k · 294k** | **84.6 · 96.3 · 97.7 · 97.7 · 98.1 · 98.5** |
 
-**No LoRA knob matters on this task.** All 23 knob variants land within 0.4 points of each other,
+**No LoRA knob matters on this task.** All 21 knob variants land within 0.4 points of each other,
 inside each run's ±0.8-point CI. **Rank 2 (≈1.4M trainable parameters) scores the same as rank 64
 (≈45M).** That is LoRA's core premise — task adaptation lives in a low-dimensional subspace —
 measured on this task rather than quoted. **Data is the lever**, and the gain from 50k to 294k
@@ -249,7 +250,7 @@ leaving accuracy unchanged.
 
 ### Frontier models and distillation (T2, T6)
 
-**T2 — the 1B adapter beats gpt-5.5.** Same prompt and 8 fixed examples as R2, reasoning effort
+**T2: the 1B adapter scores above 8-shot gpt-5.5.** Same prompt and 8 fixed examples as R2, reasoning effort
 low, prices verified against OpenAI's pricing page on the day of the run.
 
 | | exact match | R5 − system | fumble | pen. stands | lateral | cost per 1k plays |
@@ -260,7 +261,12 @@ low, prices verified against OpenAI's pricing page on the day of the run.
 
 gpt-5.5 is better on laterals, which reward multi-step reasoning; the adapter is better on the
 official-yardage buckets, whose conventions it absorbed from 294k examples and an 8-shot prompt
-cannot convey. See [`docs/benchmarks/t2-frontier.md`](docs/benchmarks/t2-frontier.md).
+did not convey. The two systems disagree on 36 plays: the adapter alone is right on 26, gpt-5.5
+alone on 10. Twelve of the 26 are plays with an accepted penalty, where official yards can stop at the spot
+of the foul, a rule neither the prompt nor the 8 examples state. Without that bucket the difference is +0.15
+[−0.17, +0.48], which is not distinguishable from zero. The adapter's $0.04 is an estimate that
+assumes a $2/hour A100 and excludes training. See
+[`docs/benchmarks/t2-frontier.md`](docs/benchmarks/t2-frontier.md).
 
 **T6 — distillation is capped by the teacher's hard-case errors.** gpt-5.4-mini labeled 100,000
 train plays with 3 samples each ($139.64). Students were trained on **exactly the plays** the
@@ -472,11 +478,12 @@ docs/         phases, benchmarks, issues, PACE ledger
 The parts that decide whether a number means anything:
 
 - **Exact ground truth, validated twice.** Labels come from official structured stats, then are
-  summed and checked against official weekly totals (99.79% of player-games agree) and audited by
-  hand. A model can only be as right as its labels; that was measured first.
+  summed and checked against official weekly totals (99.79% of player-games agree). A 200-play
+  audit by an LLM is provisional until I spot-check it. A model can only be as right as its labels; that was measured first.
 - **Frozen test, development on val.** The 2024 test file is hashed, and every result carries the
   hash. All error analysis — including the regex convention fix and the T3b design — used train
-  or val only. Each final system was scored on test once.
+  or val only. One choice did not: the laptop comparison that picked the minimal prompt was scored
+  on 1,014 eval_lite plays, which are part of the 2024 season (a validation check agreed with it). Each final system was scored on test once.
 - **Clustered confidence intervals.** Plays within a game share players, teams, and game state,
   so the bootstrap resamples whole games. Every comparison between two systems is *paired* on the
   same plays.
@@ -496,9 +503,11 @@ The parts that decide whether a number means anything:
 ## Setup
 
 ```bash
-git clone https://github.com/ashwinvijayakumar24/lora_finetuning_nfl.git llm_finetuning
-cd llm_finetuning
-python -m venv --system-site-packages .venv && .venv/bin/pip install -e '.[dev]'
+git clone https://github.com/ashwinvijayakumar24/llm_inference_engine.git
+git clone --recurse-submodules https://github.com/ashwinvijayakumar24/llm_serving_layer.git
+git clone https://github.com/ashwinvijayakumar24/lora_finetuning_nfl.git
+cd lora_finetuning_nfl
+python -m venv .venv && .venv/bin/pip install -e '.[dev]'
 
 scripts/fetch_data.sh                                    # nflverse raw data -> data/raw
 .venv/bin/python -m playparse.data.build_dataset         # frozen splits -> data/processed
@@ -516,7 +525,7 @@ sibling `llm_inference_engine` and `llm_serving_layer` checkouts next to this on
 .venv/bin/python scripts/train.py --config configs/train_default.yaml --set train.output_dir=runs/r5
 .venv/bin/python -m playparse.eval.run --rung lora --adapter runs/r5/best --prompt-style minimal \
     --data data/processed/eval_lite.jsonl --out results/r5
-# frontier rung on OpenAI (key in the gitignored .env as OPENAI_API_KEY)
+# frontier rung on OpenAI (needs `pip install -e '.[teacher]'`; key in the gitignored .env as OPENAI_API_KEY)
 .venv/bin/python -m playparse.eval.run --rung r4 --provider openai --model gpt-5.5 --concurrency 16 \
     --data data/processed/eval_lite.jsonl --out results/r4_gpt-5.5
 ```
@@ -528,8 +537,8 @@ GPU tests and a short train-then-score smoke first; every other job depends on i
 
 ## Testing
 
-**757 fast tests, 52 slow or GPU-gated.** The fast suite runs on a laptop with no GPU, no weights,
-and no network — tiny random-init Llama models stand in for the 1B, so the LoRA math, masking,
+**757 fast tests, 52 slow or GPU-gated.** The fast suite runs on a laptop with no GPU and no
+network; 34 of its tests need the gated Llama tokenizer or config and skip without it. Tiny random-init Llama models stand in for the 1B, so the LoRA math, masking,
 gradient accumulation, resume, harness, bootstrap, registry, filter, adapter pool, and BGMV kernel
 are all covered without waiting on a cluster queue. The slow suite uses the real 1B model (PEFT
 oracle, engine oracle, mixed-adapter batch equivalence, full-data ground-truth checks); the GPU
