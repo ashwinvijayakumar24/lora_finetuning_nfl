@@ -1,4 +1,4 @@
-# Shared PACE environment for PlayParse jobs (sourced by the sbatch scripts).
+# Shared cluster environment for PlayParse jobs (sourced by the sbatch scripts).
 STORE=$HOME/ps-simpliearn-0
 export REPO=${REPO:-$STORE/llm_finetuning}
 export PLAYPARSE_WEIGHTS=${PLAYPARSE_WEIGHTS:-$STORE/llm_inference_engine/weights}

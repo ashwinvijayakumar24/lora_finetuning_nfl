@@ -1,7 +1,7 @@
 # PRD — NFL Football Fine-Tuning: fine-tuning and serving a fantasy-football play reader
 
 **Status:** draft · **Owner:** Ashwin · **Last updated:** 2026-10-04
-**Base model:** Llama 3.2 1B Instruct · **Compute:** Apple M4 (correctness), PACE H100 (training and benchmarks)
+**Base model:** Llama 3.2 1B Instruct · **Compute:** Apple M4 (correctness), H100 on a shared Slurm GPU cluster (training and benchmarks)
 
 ---
 
@@ -445,7 +445,7 @@ those repos. That keeps every change for this project in one repository.
   this in P2 and replace the estimate. Sweeps use the 50k subset, at a few minutes per run.
 - **Teacher labels:** capped at 100k plays × k = 3 samples, with the few-shot prefix
   prompt-cached. Price a 1k-play pilot before committing to the full run.
-- **Benchmarks:** H100 or H200 on PACE, the same as `llm_serving_layer`. Every
+- **Benchmarks:** H100 or H200 on the cluster, the same as `llm_serving_layer`. Every
   artifact records its job id.
 
 ## 14. Risks and mitigations

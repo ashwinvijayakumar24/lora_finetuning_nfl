@@ -1,7 +1,7 @@
-# The first PACE gate ran the serving tests on the CPU, and v1 diverged there
+# The first cluster gate ran the serving tests on the CPU, and v1 diverged there
 
-**Phase:** P5b / PACE · **Severity:** test-infrastructure bug (fixed) plus one open numerics question ·
-**Found by:** the first PACE gate job (13901868, L40S node), 2026-10-08.
+**Phase:** P5b / cluster · **Severity:** test-infrastructure bug (fixed) plus one open numerics question ·
+**Found by:** the first cluster gate job (13901868, L40S node), 2026-10-08.
 
 ## What happened
 
@@ -13,7 +13,7 @@ The gate failed 2 of 44 real-model tests, so none of the 49 dependent jobs ran (
    generated token; v2 matched. The same test passes on the Mac's ARM CPU (re-run
    locally with `PLAYPARSE_TEST_DEVICE=cpu`) and on MPS.
 2. `tests/test_p5a_real_oracle.py::test_adapter_is_not_vacuous` required a random
-   adapter to change one 16-token greedy continuation. On PACE's x86 CPU it did not,
+   adapter to change one 16-token greedy continuation. On the cluster's x86 CPU it did not,
    although the adapter moved the logits by more than 0.5.
 
 ## Root cause

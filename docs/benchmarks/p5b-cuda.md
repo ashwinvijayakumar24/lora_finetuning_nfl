@@ -1,6 +1,6 @@
 # P5b on the H100: multi-LoRA serving, real Llama 3.2 1B
 
-**Job:** 13906092 · PACE H100 80GB HBM3 (inferno) · 2026-10-09 · artifact
+**Job:** 13906092 · H100 80GB HBM3 · 2026-10-09 · artifact
 [`results/p5b/bench_cuda_real_L16_20261009_041143.json`](../../results/p5b/bench_cuda_real_L16_20261009_041143.json).
 Thresholds were fixed in source before the run: L3 ≤ 15% at r=16 batch 32; L4 v2 at
 N=256 uniform keeps ≥ 50% of its N=1 goodput; L7 within 2× of vLLM.

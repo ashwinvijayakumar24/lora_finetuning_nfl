@@ -1,7 +1,7 @@
 # T3b: let the model read the field spots and let code do the arithmetic
 
 **Date:** 2026-10-08 · **Status:** built and tested; local pilot run; the
-pre-registered GPU run and its single frozen-test eval are ready for PACE ·
+pre-registered GPU run and its single frozen-test eval are ready for the cluster ·
 **Pre-registration:** PRD §17 (written before any run; not changed here)
 
 This page explains the T3b experiment for someone meeting it for the first time:
@@ -244,7 +244,7 @@ wrong format by accident.
 * **Config**: `configs/t3b_spots.yaml` is `configs/train_default.yaml` (R5's
   recipe) with the v2 data paths, `prompt_style: minimal_v2`, `schema: v2` and an
   output dir. A test pins that nothing else differs.
-* **PACE post-eval**: `train_h100.sbatch` reads `data.schema` from the run's
+* **Cluster post-eval**: `train_h100.sbatch` reads `data.schema` from the run's
   run_spec.json and scores a v2 run on `data/processed_v2/eval_lite.jsonl` with
   `--schema v2`.
 
@@ -336,8 +336,8 @@ Possible outcomes and what each would mean:
 Commands (for the orchestrator; the frozen test set is scored once):
 
 ```bash
-# copy the v2 files to PACE (git-ignored, 208 MB; or rebuild there with build_dataset_v2 if the raw parquet is present)
-rsync -av data/processed_v2/ <pace>:~/ps-simpliearn-0/llm_finetuning/data/processed_v2/
+# copy the v2 files to the cluster (git-ignored, 208 MB; or rebuild there with build_dataset_v2 if the raw parquet is present)
+rsync -av data/processed_v2/ <cluster>:<store>/llm_finetuning/data/processed_v2/
 # train (R5's recipe, v2) and self-score on v2 eval_lite -> results/eval_lite/t3b_spots/
 sbatch -J pp-t3b_spots scripts/slurm/train_h100.sbatch configs/t3b_spots.yaml runs/t3b_spots
 # afterwards, once: the frozen test set (v2 copy: same plays and labels as test.jsonl)

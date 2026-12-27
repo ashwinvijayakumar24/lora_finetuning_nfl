@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pull finished results from PACE. A result directory is copied only once its
+# Pull finished results from the cluster. A result directory is copied only once its
 # result.json exists, so a running eval's partial predictions (which double as its
 # resume cache) are never committed and then pulled back over the live file.
 set -euo pipefail

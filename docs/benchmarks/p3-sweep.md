@@ -1,6 +1,6 @@
-# P3 sweep on PACE: what each LoRA knob does on this task
+# P3 sweep on the cluster: what each LoRA knob does on this task
 
-**Runs:** 25 LoRA runs on PACE (A100 80GB / L40S), 2026-10-08/09. Every run is the base config (`configs/p3_sweep_50k.yaml`: 50k train plays, minimal prompt, r=16, α=32, all-linear, dropout 0.05, lr 2e-4, 2 epochs, early stop) with **one** knob changed. Each run scored its best checkpoint on `eval_lite` (2,795 plays from the 2024 season: 18 whole games plus a top-up so every bucket has ≥100 plays where possible). CIs: 95%, game-clustered bootstrap. Buckets show exact match %.
+**Runs:** 25 LoRA runs on the cluster (A100 80GB / L40S), 2026-10-08/09. Every run is the base config (`configs/p3_sweep_50k.yaml`: 50k train plays, minimal prompt, r=16, α=32, all-linear, dropout 0.05, lr 2e-4, 2 epochs, early stop) with **one** knob changed. Each run scored its best checkpoint on `eval_lite` (2,795 plays from the 2024 season: 18 whole games plus a top-up so every bucket has ≥100 plays where possible). CIs: 95%, game-clustered bootstrap. Buckets show exact match %.
 
 ## Headline
 

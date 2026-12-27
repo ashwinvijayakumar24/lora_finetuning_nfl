@@ -10,7 +10,7 @@ intuition: **regex, prompting, a frontier API model, LoRA, QLoRA, a full fine-tu
 distillation — which one, and what does each cost?** The adapters are then served on the
 owner's own engine and serving layer, many at once, and compared against vLLM.
 
-Trained and benchmarked on NVIDIA A100 80GB, L40S, and H100 80GB (Georgia Tech PACE Phoenix),
+Trained and benchmarked on NVIDIA A100 80GB, L40S, and H100 80GB (a shared Slurm GPU cluster),
 with the frontier and teacher rungs on the OpenAI API. Ground truth is exact (nflverse's
 official structured stats), so **every quality number is an exact match against official
 data, with no LLM judge anywhere**. Every number below resolves to a committed artifact in
@@ -403,7 +403,7 @@ hard buckets — the model spends capacity learning to reproduce the identical p
 | [`docs/phases/`](docs/phases/README.md) | One write-up per phase (P0–P6, T3b, T7, L7, gate demo), written for a learner: what was built, why, what broke |
 | [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Every run, local or GPU, with hardware, result, and artifact link |
 | [`docs/ISSUES.md`](docs/ISSUES.md) | Every bug and surprise: how it was found, root cause, fix, and the test that now guards it |
-| [`docs/PACE_JOBS.md`](docs/PACE_JOBS.md) | The Slurm submission rounds, including the two gate failures and what they caught |
+| [`docs/CLUSTER_JOBS.md`](docs/CLUSTER_JOBS.md) | The Slurm submission rounds, including the two gate failures and what they caught |
 
 Four decisions worth arguing with:
 
@@ -465,9 +465,9 @@ playparse/
   registry/   versioned adapters, per-bucket eval gate, rollback, resolver
   serving/    engine LoRA (P5a), adapter pool, multi-LoRA model + scheduler, adapter radix cache (P5b)
 configs/      every training run's recipe (R5, sweep base, R6, R7, T3b, gate demo)
-scripts/      training CLI, benchmarks, T6 labeling, gate demo, Slurm jobs for PACE
+scripts/      training CLI, benchmarks, T6 labeling, gate demo, Slurm jobs for the cluster
 results/      COMMITTED artifacts — every published number resolves here
-docs/         phases, benchmarks, issues, PACE ledger
+docs/         phases, benchmarks, issues, cluster job ledger
 ```
 
 ---
@@ -529,7 +529,7 @@ sibling `llm_inference_engine` and `llm_serving_layer` checkouts next to this on
     --data data/processed/eval_lite.jsonl --out results/r4_gpt-5.5
 ```
 
-Running on Slurm (Georgia Tech PACE): see [`scripts/slurm/`](scripts/slurm/). A gate job runs the
+Running on Slurm (a shared GPU cluster): see [`scripts/slurm/`](scripts/slurm/). A gate job runs the
 GPU tests and a short train-then-score smoke first; every other job depends on it.
 
 ---
@@ -541,7 +541,7 @@ network; 34 of its tests need the gated Llama tokenizer or config and skip witho
 gradient accumulation, resume, harness, bootstrap, registry, filter, adapter pool, and BGMV kernel
 are all covered without waiting on a cluster queue. The slow suite uses the real 1B model (PEFT
 oracle, engine oracle, mixed-adapter batch equivalence, full-data ground-truth checks); the GPU
-suite runs on PACE inside the gate job.
+suite runs on the cluster inside the gate job.
 
 Every optimization was checked against a correct reference before anything was timed. And the
 most instructive bugs were the ones that **reported a plausible answer instead of failing**:
@@ -561,7 +561,7 @@ most instructive bugs were the ones that **reported a plausible answer instead o
 - **A guard against prompt-style mismatches refused every job's final eval** because the job
   scripts never passed the flag — caught by the GPU gate job before 27 training runs reached
   their last step.
-- **PACE routes generic GPU requests to V100s** even when the partition list excludes them; a
+- **The cluster routes generic GPU requests to V100s** even when the partition list excludes them; a
   bf16 guard stopped six runs in under a minute instead of letting them train in the wrong
   precision.
 - **I misread a benchmark.** Because none of *our* LoRA arms met the P5b latency SLO, I called

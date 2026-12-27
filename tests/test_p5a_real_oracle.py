@@ -224,7 +224,7 @@ def _record(device: str, **values):
 
 def test_adapter_is_not_vacuous(hf_refs):
     assert _maxabs(hf_refs["ad_logits"], hf_refs["base_logits"]) > 0.5
-    # A single greedy string is fragile: on PACE's x86 CPUs the random adapter left
+    # A single greedy string is fragile: on the cluster's x86 CPUs the random adapter left
     # one 16-token continuation unchanged even though logits moved by > 0.5. The top
     # token at *some* of the 63 teacher-forced prompt positions must change.
     changed = (hf_refs["ad_logits"].argmax(-1) != hf_refs["base_logits"].argmax(-1)).sum()

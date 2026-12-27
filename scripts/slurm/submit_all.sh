@@ -1,5 +1,5 @@
 #!/bin/bash
-# Submit the whole GPU plan behind one gate job. Run on the PACE login node with
+# Submit the whole GPU plan behind one gate job. Run on the cluster login node with
 #   nohup bash scripts/slurm/submit_all.sh > logs/submit_all.log 2>&1 &
 # so a dropped SSH connection cannot cut a submission short. Ends with SUBMIT_DONE.
 set -u

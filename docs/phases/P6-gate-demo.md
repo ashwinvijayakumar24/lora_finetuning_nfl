@@ -1,6 +1,6 @@
 # P6 eval-gate demo on real adapters
 
-**Run:** 2026-10-09 on PACE. Candidate = `configs/gate_demo_broken.yaml` (R5's recipe with
+**Run:** 2026-10-09 on the cluster. Candidate = `configs/gate_demo_broken.yaml` (R5's recipe with
 the prompt mask **off**, 20k plays, 1 epoch; job 13931411, A100). Current = R5. Both scored
 on the same eval_lite file (sha `78081c81…`). Artifacts:
 [`results/gate_demo/demo.json`](../../results/gate_demo/demo.json),

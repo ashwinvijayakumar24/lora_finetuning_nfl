@@ -89,4 +89,4 @@ teaches the output format and simple rules.
   examples. Not for sweeps.
 - **GPU (H100):** expect throughput to be roughly two orders of magnitude higher
   (micro-batch 16, bf16 autocast, fused kernels). This needs measuring, and it is
-  the first job to run once PACE access is set up.
+  the first job to run once cluster access is set up.

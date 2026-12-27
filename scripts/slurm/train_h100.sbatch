@@ -1,8 +1,8 @@
 #!/bin/bash
 # ---------------------------------------------------------------------------
-# PlayParse: one training run on a single GPU (Georgia Tech PACE Phoenix).
+# PlayParse: one training run on a single GPU (a shared Slurm GPU cluster).
 #
-# QOS embers is free but preemptible; the job resumes from its latest checkpoint
+# The QOS used here is preemptible; the job resumes from its latest checkpoint
 # when Slurm requeues it (preemption or the 2-hour limit), so a run longer than
 # one allocation simply spans several. Any of H100 / H200 / A100 / L40S will do
 # for training (quality does not depend on the GPU; the GPU is logged).
@@ -23,7 +23,7 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --signal=B:USR1@300                   # warn 5 min before the time limit
-#SBATCH --requeue                             # allow requeue (embers preemption)
+#SBATCH --requeue                             # allow requeue (QOS preemption)
 
 set -euo pipefail
 
@@ -55,7 +55,7 @@ echo "git sha: $(git rev-parse HEAD 2>/dev/null || echo unknown)"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
 python -c "import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda, torch.cuda.get_device_name(0))"
 
-# PACE can route a generic gpu:1 request to V100s, which lack bf16. Fail fast there
+# The cluster can route a generic gpu:1 request to V100s, which lack bf16. Fail fast there
 # rather than train in an unsupported precision.
 python -c "import sys, torch; sys.exit(0 if torch.cuda.is_bf16_supported() else 'GPU lacks bf16: ' + torch.cuda.get_device_name(0))"
 
@@ -75,7 +75,7 @@ wait $!
 
 # Score the best checkpoint on eval_lite in the same allocation (POST_EVAL=0 to skip).
 # Doing it here instead of in a dependent job halves the number of queued jobs,
-# which matters under the per-user submit limit on embers.
+# which matters under the per-user submit limit on the preemptible QOS.
 if [[ "${POST_EVAL:-1}" == "1" ]]; then
     EVAL_OUT=${EVAL_OUT:-results/eval_lite/$(basename "$OUTPUT_DIR")}
     # The best checkpoint exists only once a generation eval has run; very short

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ---------------------------------------------------------------------------
-# P3: submit the PRD section 8.4 sweep, one knob at a time, on PACE Phoenix.
+# P3: submit the PRD section 8.4 sweep, one knob at a time, on the cluster.
 #
 # Each run = configs/p3_sweep_50k.yaml (the defaults on train_50k) + overrides,
 # submitted through scripts/slurm/train_h100.sbatch (fill in its >>> FILL IN <<<
@@ -35,7 +35,7 @@ run() {  # run NAME CONFIG [overrides...]
     shift 2
     local dep=()
     [[ -n "${DEPENDENCY:-}" ]] && dep=(--dependency "$DEPENDENCY")
-    # PACE adds gpu-v100 to generic gpu:1 requests regardless of --partition; V100s lack
+    # The cluster adds gpu-v100 to generic gpu:1 requests regardless of --partition; V100s lack
     # bf16, so exclude their nodes explicitly (the sbatch's bf16 guard is the backstop).
     if [[ -z "${NO_V100_EXCLUDE:-}" ]] && command -v sinfo >/dev/null; then
         local v100; v100=$(sinfo -p gpu-v100 -h -o "%N" 2>/dev/null | paste -sd, -)

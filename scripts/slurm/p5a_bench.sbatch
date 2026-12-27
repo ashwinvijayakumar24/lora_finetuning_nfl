@@ -22,7 +22,7 @@
 #SBATCH --qos=inferno
 #SBATCH --partition=gpu-h100
 #SBATCH --gres=gpu:h100:1
-# PACE enforces a max 8:1 CPU:GPU ratio on gpu-h100.
+# The cluster enforces a max 8:1 CPU:GPU ratio on gpu-h100.
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=01:00:00

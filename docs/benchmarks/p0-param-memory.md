@@ -133,7 +133,7 @@ machine (`torch.mps.recommended_max_memory()`). Other agents share the machine,
 so pushing it into swap would also disturb their runs. A pure-bf16 AdamW variant
 (8 B/param, about 9.2 GiB plus activations) might just fit. However, it is not
 the recipe P3 would use for R7, so measuring it would not answer the real
-question. The R7 measurement belongs on the PACE GPUs.
+question. The R7 measurement belongs on the cluster GPUs.
 
 ## Reproduce
 

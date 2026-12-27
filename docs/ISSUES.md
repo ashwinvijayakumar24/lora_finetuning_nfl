@@ -81,11 +81,11 @@ Documented, labels unchanged:
 - With no system message, the Llama template still renders a dated 35-token header, so the date pin stays necessary. [p3-minimal-prompt-keeps-template-header](issues/p3-minimal-prompt-keeps-template-header.md)
 - Scoring an adapter with a prompt style it wasn't trained on would silently score lower and look like a weaker adapter. Fixed: `LoRAPredictor` refuses a mismatch. [p3-prompt-style-mismatch-is-silent](issues/p3-prompt-style-mismatch-is-silent.md)
 
-## PACE runs
+## Cluster runs
 
-- The first gate ran the real-model serving test on the node's CPU (the device helper only knew MPS and CPU); on x86 fp16, v1 diverged from the single-request reference while v2 matched. Fixed: CUDA preferred. Open: confirm the x86 fp16 divergence is a near-tie. [pace-gate-cpu-fallback-and-x86-fp16](issues/pace-gate-cpu-fallback-and-x86-fp16.md)
+- The first gate ran the real-model serving test on the node's CPU (the device helper only knew MPS and CPU); on x86 fp16, v1 diverged from the single-request reference while v2 matched. Fixed: CUDA preferred. Open: confirm the x86 fp16 divergence is a near-tie. [cluster-gate-cpu-fallback-and-x86-fp16](issues/cluster-gate-cpu-fallback-and-x86-fp16.md)
 - The job scripts never passed `--prompt-style minimal`, so the eval guard refused every minimal-prompt adapter. Caught by the second gate before any training run reached its eval. Fixed in the gate, training, and eval jobs; both eval paths re-checked locally. (Commit `ba7599c`.)
-- `embers` caps queued jobs per user at 50, and an SSH drop cut one submission short. Fixed: eval runs inside each training job, and `submit_all.sh` runs under `nohup` on the login node.
+- The preemptible QOS caps queued jobs per user at 50, and an SSH drop cut one submission short. Fixed: eval runs inside each training job, and `submit_all.sh` runs under `nohup` on the login node.
 
 ## T3b — spot decomposition
 
@@ -99,5 +99,5 @@ Documented, labels unchanged:
 ## L7
 
 - I described the P5b goodput SLO as "degenerate" (unattainable by any batched system) because none of *our* LoRA arms met it. vLLM met the same SLO for 98.8% of requests, so the inference was wrong: the SLO was fine and our serving layer is too slow under batching. Corrected in p5b-cuda.md, L7.md, and the README's L4 row. Lesson: "nothing meets the bar" needs a reference system before it means "the bar is wrong". [L7](phases/L7.md)
-- Installing vLLM filled the PACE home quota (20 GB); cleaned up, and the job now reuses an existing vLLM env read-only. [pace-home-quota-vllm-install](issues/pace-home-quota-vllm-install.md)
-- PACE routes generic `gpu:1` requests to V100 nodes even when `--partition` lists only bf16-capable partitions. The training job's bf16 guard stopped 6 of the 8 T6 student runs within a minute (no wrong training). Fixed: submissions pass `--exclude=<V100 nodes>` (from `sinfo -p gpu-v100`), and the guard stays as a backstop.
+- Installing vLLM filled the cluster home quota (20 GB); cleaned up, and the job now reuses an existing vLLM env read-only. [cluster-home-quota-vllm-install](issues/cluster-home-quota-vllm-install.md)
+- The cluster routes generic `gpu:1` requests to V100 nodes even when `--partition` lists only bf16-capable partitions. The training job's bf16 guard stopped 6 of the 8 T6 student runs within a minute (no wrong training). Fixed: submissions pass `--exclude=<V100 nodes>` (from `sinfo -p gpu-v100`), and the guard stays as a backstop.
